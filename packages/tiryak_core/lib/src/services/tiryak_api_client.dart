@@ -84,7 +84,7 @@ class TiryakApiClient extends ChangeNotifier {
 
   Future<bool> checkConnectivity() async {
     try {
-      final r = await http.get(Uri.parse('$_baseUrl/health')).timeout(const Duration(seconds: 3));
+      final r = await http.get(Uri.parse('$_baseUrl/health')).timeout(const Duration(seconds: 15));
       final onlineNow = r.statusCode == 200;
       if (onlineNow != _isOnline) {
         _isOnline = onlineNow;
@@ -187,7 +187,7 @@ class TiryakApiClient extends ChangeNotifier {
     try {
       final res = await http
           .get(Uri.parse('$_baseUrl$path'), headers: _headers())
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 55));
       _setOnline(true);
       return _decode(res);
     } catch (e) {
@@ -200,7 +200,7 @@ class TiryakApiClient extends ChangeNotifier {
     try {
       final res = await http
           .post(Uri.parse('$_baseUrl$path'), headers: _headers(), body: jsonEncode(body))
-          .timeout(const Duration(seconds: 15));
+          .timeout(const Duration(seconds: 55));
       _setOnline(true);
       return _decode(res);
     } catch (e) {
@@ -213,7 +213,7 @@ class TiryakApiClient extends ChangeNotifier {
     try {
       final res = await http
           .put(Uri.parse('$_baseUrl$path'), headers: _headers(), body: jsonEncode(body))
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 55));
       _setOnline(true);
       return _decode(res);
     } catch (e) {
@@ -226,7 +226,7 @@ class TiryakApiClient extends ChangeNotifier {
     try {
       final res = await http
           .patch(Uri.parse('$_baseUrl$path'), headers: _headers(), body: jsonEncode(body))
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 55));
       _setOnline(true);
       return _decode(res);
     } catch (e) {
@@ -239,7 +239,7 @@ class TiryakApiClient extends ChangeNotifier {
     try {
       final res = await http
           .delete(Uri.parse('$_baseUrl$path'), headers: _headers())
-          .timeout(const Duration(seconds: 12));
+          .timeout(const Duration(seconds: 55));
       _setOnline(true);
       return _decode(res);
     } catch (e) {
