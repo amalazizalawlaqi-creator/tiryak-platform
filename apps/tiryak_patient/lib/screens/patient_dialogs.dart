@@ -114,7 +114,7 @@ class _PartnerPharmacyRegisterSheetState extends State<PartnerPharmacyRegisterSh
   final _licCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
-  final _passCtrl = TextEditingController(text: 'Tiryak@2026');
+  final _passCtrl = TextEditingController();
   final _pharmFocus = FocusNode();
   final _emailFocus = FocusNode();
   final _passFocus = FocusNode();

@@ -179,13 +179,15 @@ class PatientState extends ChangeNotifier {
         }
       } catch (_) {}
 
-      final meds = await api.get('/medicines');
-      final pharms = await api.get('/pharmacies');
-      final docs = await api.get('/doctors');
+      final results = await Future.wait([
+        api.get('/medicines'),
+        api.get('/pharmacies'),
+        api.get('/doctors'),
+      ]);
 
-      medicines = List<Map<String, dynamic>>.from(meds);
-      pharmacies = List<Map<String, dynamic>>.from(pharms);
-      doctors = List<Map<String, dynamic>>.from(docs);
+      medicines = List<Map<String, dynamic>>.from(results[0]);
+      pharmacies = List<Map<String, dynamic>>.from(results[1]);
+      doctors = List<Map<String, dynamic>>.from(results[2]);
 
       await offline.saveMedicines(medicines);
       await offline.savePharmacies(pharmacies);
@@ -304,49 +306,43 @@ class PatientState extends ChangeNotifier {
         }
       } catch (_) {}
 
-      final profRes = await api.get('/patients/me/profile');
-      medicalProfile = Map<String, dynamic>.from(profRes['profile']);
+      final privResults = await Future.wait<dynamic>([
+        api.get('/patients/me/profile'),
+        api.get('/orders'),
+        api.get('/prescriptions'),
+        api.get('/consultations'),
+        api.get('/sos'),
+        api.get('/patients/reminders'),
+        api.get('/inquiries').catchError((_) => <dynamic>[]),
+        api.get('/notifications').catchError((_) => <dynamic>[]),
+        api.get('/auth/wallet').catchError((_) => null),
+      ]);
+
+      medicalProfile = Map<String, dynamic>.from(privResults[0]['profile']);
       await offline.saveMedicalProfile(medicalProfile!);
 
-      final ordRes = await api.get('/orders');
-      orders = List<Map<String, dynamic>>.from(ordRes);
-
-      final rxRes = await api.get('/prescriptions');
-      prescriptions = List<Map<String, dynamic>>.from(rxRes);
+      orders = List<Map<String, dynamic>>.from(privResults[1]);
+      prescriptions = List<Map<String, dynamic>>.from(privResults[2]);
       await offline.savePrescriptions(prescriptions);
 
-      final consRes = await api.get('/consultations');
-      consultations = List<Map<String, dynamic>>.from(consRes);
-
-      final sosRes = await api.get('/sos');
-      sosRequests = List<Map<String, dynamic>>.from(sosRes);
-
-      try {
-        final inqRes = await api.get('/inquiries');
-        inquiries = List<Map<String, dynamic>>.from(inqRes);
-      } catch (_) {}
-
-      try {
-        final notifRes = await api.get('/notifications');
-        notifications = List<Map<String, dynamic>>.from(notifRes);
-      } catch (_) {}
-
-      final remRes = await api.get('/patients/reminders');
-      reminders = List<Map<String, dynamic>>.from(remRes);
+      consultations = List<Map<String, dynamic>>.from(privResults[3]);
+      sosRequests = List<Map<String, dynamic>>.from(privResults[4]);
+      reminders = List<Map<String, dynamic>>.from(privResults[5]);
       await offline.saveReminders(reminders);
 
-      try {
-        final wRes = await api.get('/auth/wallet');
-        if (wRes is Map) {
-          if (wRes['wallet'] is Map) wallet = Map<String, dynamic>.from(wRes['wallet']);
-          if (wRes['platformAccounts'] is Map) {
-            platformAccounts = Map<String, dynamic>.from(wRes['platformAccounts']);
-          }
-          if (wRes['topupRequests'] is List) {
-            topupRequests = List<Map<String, dynamic>>.from(wRes['topupRequests']);
-          }
+      inquiries = List<Map<String, dynamic>>.from(privResults[6] ?? []);
+      notifications = List<Map<String, dynamic>>.from(privResults[7] ?? []);
+
+      final wRes = privResults[8];
+      if (wRes is Map) {
+        if (wRes['wallet'] is Map) wallet = Map<String, dynamic>.from(wRes['wallet']);
+        if (wRes['platformAccounts'] is Map) {
+          platformAccounts = Map<String, dynamic>.from(wRes['platformAccounts']);
         }
-      } catch (_) {}
+        if (wRes['topupRequests'] is List) {
+          topupRequests = List<Map<String, dynamic>>.from(wRes['topupRequests']);
+        }
+      }
       isOfflineMode = false;
     } catch (_) {
       isOfflineMode = true;

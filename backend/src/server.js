@@ -195,14 +195,28 @@ function createApp() {
 
   app.get('/', (req, res) => {
     const apkFiles = fs.existsSync(apkRoot) ? fs.readdirSync(apkRoot).filter((f) => f.endsWith('.apk')) : [];
+    const releaseBase = 'https://github.com/amalazizalawlaqi-creator/tiryak-platform/releases/download/v2.0';
     const envApkLinks = [
-      { title: 'تطبيق المريض (ترياق)', url: (process.env.APK_PATIENT_URL || '').trim() },
-      { title: 'نظام الصيدلية المحاسبي (ترياق)', url: (process.env.APK_PHARMACY_URL || '').trim() },
-      { title: 'بوابة الطبيب والإدارة (ترياق)', url: (process.env.APK_PORTAL_URL || '').trim() },
-    ].filter((x) => x.url);
+      {
+        title: 'تطبيق المريض (ترياق)',
+        desc: 'البحث عن الأدوية، السلة، الاستشارات الطبية، والمحفظة',
+        url: (process.env.APK_PATIENT_URL || '').trim() || `${releaseBase}/tiryak-patient-arm64.apk`,
+      },
+      {
+        title: 'نظام الصيدلية المحاسبي (ترياق)',
+        desc: 'الكاشير POS، المحاسبة، الطلبات، ومراقبة التبريد',
+        url: (process.env.APK_PHARMACY_URL || '').trim() || `${releaseBase}/tiryak-pharmacy-arm64.apk`,
+      },
+      {
+        title: 'بوابة الطبيب والإدارة (ترياق)',
+        desc: 'استشارات الأطباء، الوصفات الرقمية، والاعتماد الإداري',
+        url: (process.env.APK_PORTAL_URL || '').trim() || `${releaseBase}/tiryak-portal-arm64.apk`,
+      },
+    ];
     const hasPatientWeb = fs.existsSync(path.join(pwaRoot, 'patient_web', 'index.html'));
     const hasPharmacyWeb = fs.existsSync(path.join(pwaRoot, 'pharmacy_web', 'index.html'));
     const hasPortalWeb = fs.existsSync(path.join(pwaRoot, 'portal_web', 'index.html'));
+    const useLocalApk = (process.env.APK_PATIENT_URL || '').trim() === '' && apkFiles.length > 0;
     const sizeMb = (file) => {
       try {
         return `${Math.round(fs.statSync(path.join(apkRoot, file)).size / (1024 * 1024))} MB`;
@@ -215,10 +229,9 @@ function createApp() {
       if (f.includes('الصيدلية')) return 'نظام الصيدلية المحاسبي (ترياق)';
       return 'بوابة الطبيب والإدارة (ترياق)';
     };
-    const apkCardsHtml = envApkLinks.length > 0
-      ? envApkLinks.map((a) => `<div class="card"><strong>${a.title}</strong><div style="color:#64748b;font-size:13px;margin-top:4px;">نسخة الأندرويد السحابية المباشرة</div><a class="btn" href="${a.url}" target="_blank" rel="noopener">تحميل APK</a></div>`).join('')
-      : (apkFiles.map((f) => `<div class="card"><strong>${apkTitle(f)}</strong><div style="color:#64748b;font-size:13px;margin-top:4px;">${f} (${sizeMb(f)})</div><a class="btn" href="/apk/${encodeURIComponent(f)}">تحميل APK</a></div>`).join('')
-          || '<div class="card">استخدم نسخ الويب أدناه مباشرة من هاتفك أو متصفحك، أو أضف روابط GitHub Releases للـ APK في إعدادات Render.</div>');
+    const apkCardsHtml = useLocalApk
+      ? apkFiles.map((f) => `<div class="card"><strong>${apkTitle(f)}</strong><div style="color:#64748b;font-size:13px;margin-top:4px;">${f} (${sizeMb(f)})</div><a class="btn" href="/apk/${encodeURIComponent(f)}">تحميل APK</a></div>`).join('')
+      : envApkLinks.map((a) => `<div class="card"><strong>${a.title}</strong><div style="color:#64748b;font-size:13px;margin-top:4px;">${a.desc}</div><a class="btn" href="${a.url}" target="_blank" rel="noopener">تحميل نسخة الأندرويد (APK)</a></div>`).join('');
     res.type('html').send(`<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -233,32 +246,28 @@ function createApp() {
     .card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px;}
     .btn{display:inline-block;padding:10px 16px;border-radius:12px;text-decoration:none;font-weight:bold;color:#fff;background:#047857;margin-top:10px;}
     .btn.cyan{background:#0284c7;}
-    code{background:#e2e8f0;padding:2px 6px;border-radius:6px;}
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="hero">
       <h1 style="margin:0 0 8px;">منصة ترياق للأدوية النادرة وسلسلة التبريد</h1>
-      <p style="margin:0;opacity:.92;">بوابة موحدة لتحميل تطبيقات الأندرويد (APK) أو تجربة النسخ التفاعلية مباشرة عبر المتصفح</p>
+      <p style="margin:0;opacity:.92;">بوابة موحدة لتحميل تطبيقات الأندرويد (APK) أو تشغيل النسخ التفاعلية مباشرة عبر المتصفح</p>
     </div>
     <h2>1. تحميل تطبيقات الأندرويد (APK)</h2>
     <div class="grid">
       ${apkCardsHtml}
     </div>
-    <h2>2. التشغيل المباشر من المتصفح (Web PWA)</h2>
+    <h2>2. التشغيل المباشر من المتصفح (Web)</h2>
     <div class="grid">
       ${hasPatientWeb ? '<div class="card"><strong>تطبيق المريض (ويب)</strong><div>البحث عن الأدوية، السلة، الاستشارات الطبية، والمحفظة</div><a class="btn cyan" href="/patient/">فتح في المتصفح</a></div>' : ''}
       ${hasPharmacyWeb ? '<div class="card"><strong>نظام الصيدلية (ويب)</strong><div>الكاشير POS، المحاسبة، الطلبات، ومراقبة التبريد</div><a class="btn cyan" href="/pharmacy/">فتح في المتصفح</a></div>' : ''}
       ${hasPortalWeb ? '<div class="card"><strong>بوابة الطبيب والإدارة (ويب)</strong><div>استشارات الأطباء، الوصفات الرقمية، والاعتماد الإداري</div><a class="btn cyan" href="/portal/">فتح في المتصفح</a></div>' : ''}
     </div>
     <div class="card">
-      <strong>بيانات الدخول السريعة للتجربة والمناقشة:</strong>
-      <p style="margin:8px 0 0;line-height:1.8;font-size:14px;">
-        كلمة المرور الموحدة للحسابات التجريبية: <code>Tiryak@2026</code><br/>
-        • المريض: <code>patient@tiryak.ye</code><br/>
-        • الصيدلي (صنعاء / عدن): <code>pharmacist@tiryak.ye</code> / <code>pharmacist.aden@tiryak.ye</code><br/>
-        • الطبيب: <code>doctor@tiryak.ye</code> • الإدارة: <code>admin@tiryak.ye</code>
+      <strong>ملاحظة الوصول والحسابات:</strong>
+      <p style="margin:8px 0 0;line-height:1.75;font-size:14px;color:#475569;">
+        تُرسل بيانات الدخول التجريبية الخاصة بالصيدليات والأطباء والإدارة بشكل خاص من قِبل مدير المشروع فقط لحماية النظام من العبث. كما يمكن للمرضى والشركاء الجدد إنشاء حساباتهم مباشرة من داخل التطبيق.
       </p>
     </div>
   </div>

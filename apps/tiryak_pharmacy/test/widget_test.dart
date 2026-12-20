@@ -24,8 +24,9 @@ void main() {
     await tester.pump();
 
     expect(find.text('ترياق للصيدليات'), findsOneWidget);
-    expect(find.text('صيدلي صنعاء'), findsOneWidget);
-    expect(find.text('صيدلي عدن'), findsOneWidget);
+    expect(find.text('دخول إلى نظام الصيدلية'), findsOneWidget);
+    expect(find.text('صيدلي صنعاء'), findsNothing);
+    expect(find.text('صيدلي عدن'), findsNothing);
   });
 
   testWidgets('PosTab renders split-screen desktop POS cleanly & adds medicine to receipt', (tester) async {

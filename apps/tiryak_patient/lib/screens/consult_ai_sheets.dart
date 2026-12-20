@@ -989,8 +989,8 @@ class PatientAuthSheet extends StatefulWidget {
 }
 
 class _PatientAuthSheetState extends State<PatientAuthSheet> {
-  final _emailCtrl = TextEditingController(text: 'patient@tiryak.ye');
-  final _passCtrl = TextEditingController(text: 'Tiryak@2026');
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
   final _nameFocus = FocusNode();
   final _emailFocus = FocusNode();

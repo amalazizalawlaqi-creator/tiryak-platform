@@ -89,7 +89,7 @@ class _PharmacyDashboardShellState extends State<_PharmacyDashboardShell> {
               ],
             ),
           ),
-        Expanded(child: tabs[_tab]),
+        Expanded(child: IndexedStack(index: _tab, children: tabs)),
       ],
     );
 

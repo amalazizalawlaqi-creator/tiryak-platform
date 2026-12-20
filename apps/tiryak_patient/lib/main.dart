@@ -501,7 +501,7 @@ class _PatientShellState extends State<PatientShell> {
           ),
         ],
       ),
-      body: pages[_tabIndex],
+      body: IndexedStack(index: _tabIndex, children: pages),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAiAssistant,
         backgroundColor: TiryakColors.emerald,

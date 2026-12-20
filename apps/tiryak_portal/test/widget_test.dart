@@ -22,7 +22,8 @@ void main() {
     await tester.pump();
 
     expect(find.text('بوابة الطبيب والإدارة'), findsOneWidget);
-    expect(find.text('الطبيب (د. سارة)'), findsOneWidget);
-    expect(find.text('الأدمن (الرقابة)'), findsOneWidget);
+    expect(find.text('دخول إلى البوابة'), findsOneWidget);
+    expect(find.text('الطبيب (د. سارة)'), findsNothing);
+    expect(find.text('الأدمن (الرقابة)'), findsNothing);
   });
 }

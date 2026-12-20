@@ -13,7 +13,7 @@ class PortalLoginScreen extends StatefulWidget {
 
 class _PortalLoginScreenState extends State<PortalLoginScreen> {
   final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController(text: 'Tiryak@2026');
+  final _passCtrl = TextEditingController();
   final _emailFocus = FocusNode();
   final _passFocus = FocusNode();
   final _emailKey = GlobalKey();
@@ -81,7 +81,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     final nameCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
-    final passCtrl = TextEditingController(text: 'Tiryak@2026');
+    final passCtrl = TextEditingController();
     final licCtrl = TextEditingController();
     final placeCtrl = TextEditingController();
     final nameFocus = FocusNode();
@@ -441,20 +441,6 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                       onPressed: _busy ? null : () => _login(),
                       child: Text(_busy ? 'جاري التحقق...' : 'دخول إلى البوابة'),
                     ),
-                    const Divider(height: 28),
-                    const Text('دخول سريع حسب الدور (للعرض والمناقشة):',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        _QuickRoleBtn('الطبيب (د. سارة)', Icons.medical_services_outlined, TiryakColors.cyan,
-                            () => _login('doctor@tiryak.ye')),
-                        _QuickRoleBtn('الأدمن (الرقابة)', Icons.admin_panel_settings_outlined, TiryakColors.gold,
-                            () => _login('admin@tiryak.ye')),
-                      ],
-                    ),
                     const SizedBox(height: 14),
                     OutlinedButton.icon(
                       onPressed: _openSelfOnboardingSheet,
@@ -468,24 +454,6 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _QuickRoleBtn extends StatelessWidget {
-  final String label;
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-  const _QuickRoleBtn(this.label, this.icon, this.color, this.onTap);
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      style: OutlinedButton.styleFrom(side: BorderSide(color: color)),
-      icon: Icon(icon, size: 17, color: color),
-      label: Text(label, style: TextStyle(color: color, fontSize: 12.5, fontWeight: FontWeight.bold)),
     );
   }
 }

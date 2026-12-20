@@ -32,15 +32,17 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
     final api = context.read<TiryakApiClient>();
     setState(() => _loading = true);
     try {
-      final ov = await api.get('/admin/overview');
-      final ph = await api.get('/pharmacies');
-      final ord = await api.get('/orders');
-      final aud = await api.get('/admin/audit-logs');
+      final results = await Future.wait([
+        api.get('/admin/overview'),
+        api.get('/pharmacies'),
+        api.get('/orders'),
+        api.get('/admin/audit-logs'),
+      ]);
       setState(() {
-        _overview = Map<String, dynamic>.from(ov);
-        _pharmacies = List<Map<String, dynamic>>.from(ph);
-        _orders = List<Map<String, dynamic>>.from(ord);
-        _auditLogs = List<Map<String, dynamic>>.from(aud);
+        _overview = Map<String, dynamic>.from(results[0]);
+        _pharmacies = List<Map<String, dynamic>>.from(results[1]);
+        _orders = List<Map<String, dynamic>>.from(results[2]);
+        _auditLogs = List<Map<String, dynamic>>.from(results[3]);
       });
     } finally {
       if (mounted) setState(() => _loading = false);

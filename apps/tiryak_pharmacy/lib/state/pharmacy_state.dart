@@ -108,25 +108,36 @@ class PharmacyState extends ChangeNotifier {
         }
       } catch (_) {}
 
-      final inv = await api.get('/pharmacist/inventory');
-      final acc = await api.get('/pharmacist/accounting/summary');
-      final ord = await api.get('/orders');
-      final sos = await api.get('/sos');
-      final cons = await api.get('/consultations');
-      final cc = await api.get('/cold-chain/status');
-      final shps = await api.get('/shipments');
-      final pharms = await api.get('/pharmacies');
-      final meds = await api.get('/medicines');
+      final resList = await Future.wait<dynamic>([
+        api.get('/pharmacist/inventory'),
+        api.get('/pharmacist/accounting/summary'),
+        api.get('/orders'),
+        api.get('/sos'),
+        api.get('/consultations'),
+        api.get('/cold-chain/status'),
+        api.get('/shipments'),
+        api.get('/pharmacies'),
+        api.get('/medicines'),
+        api.get('/inquiries').catchError((_) => <dynamic>[]),
+      ]);
+
+      final inv = resList[0];
+      final acc = resList[1];
+      final ord = resList[2];
+      final sos = resList[3];
+      final cons = resList[4];
+      final cc = resList[5];
+      final shps = resList[6];
+      final pharms = resList[7];
+      final meds = resList[8];
+      final inq = resList[9];
 
       inventory = List<Map<String, dynamic>>.from(inv);
       globalMedicines = List<Map<String, dynamic>>.from(meds);
       orders = List<Map<String, dynamic>>.from(ord);
       sosRequests = List<Map<String, dynamic>>.from(sos);
       rxRequests = List<Map<String, dynamic>>.from(cons);
-      try {
-        final inq = await api.get('/inquiries');
-        inquiries = List<Map<String, dynamic>>.from(inq);
-      } catch (_) {}
+      inquiries = List<Map<String, dynamic>>.from(inq ?? []);
       shipments = List<Map<String, dynamic>>.from(shps);
       allPharmacies = List<Map<String, dynamic>>.from(pharms);
 

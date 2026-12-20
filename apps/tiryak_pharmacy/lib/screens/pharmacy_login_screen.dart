@@ -13,7 +13,7 @@ class PharmacyLoginScreen extends StatefulWidget {
 
 class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
   final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController(text: 'Tiryak@2026');
+  final _passCtrl = TextEditingController();
   final _emailFocus = FocusNode();
   final _passFocus = FocusNode();
   final _emailKey = GlobalKey();
@@ -80,7 +80,7 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
     final nameCtrl = TextEditingController();
     final emailCtrl = TextEditingController();
     final phoneCtrl = TextEditingController();
-    final passCtrl = TextEditingController(text: 'Tiryak@2026');
+    final passCtrl = TextEditingController();
     final licCtrl = TextEditingController();
     final placeCtrl = TextEditingController();
     final placeFocus = FocusNode();
@@ -447,26 +447,6 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
                     ElevatedButton(
                       onPressed: _busy ? null : () => _login(),
                       child: Text(_busy ? 'جاري الدخول...' : 'دخول إلى نظام الصيدلية'),
-                    ),
-                    const Divider(height: 28),
-                    const Text('دخول سريع للصيدليات المعتمدة:',
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                    const SizedBox(height: 10),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () => _login('pharmacist@tiryak.ye'),
-                          icon: const Icon(Icons.local_pharmacy_outlined, size: 17, color: TiryakColors.emerald),
-                          label: const Text('صيدلي صنعاء', style: TextStyle(color: TiryakColors.emerald, fontWeight: FontWeight.bold)),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () => _login('pharmacist.aden@tiryak.ye'),
-                          icon: const Icon(Icons.ac_unit_rounded, size: 17, color: TiryakColors.cyan),
-                          label: const Text('صيدلي عدن', style: TextStyle(color: TiryakColors.cyan, fontWeight: FontWeight.bold)),
-                        ),
-                      ],
                     ),
                     const SizedBox(height: 14),
                     OutlinedButton.icon(

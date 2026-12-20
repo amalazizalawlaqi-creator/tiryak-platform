@@ -17,6 +17,9 @@ async function seedDb() {
     await client.query('BEGIN');
 
     const passHash = await bcrypt.hash('Tiryak@2026', 10);
+    const adminEmail = (process.env.ADMIN_EMAIL || 'admin@tiryak.ye').trim().toLowerCase();
+    const customAdminPass = (process.env.ADMIN_PASSWORD || '').trim();
+    const adminPassHash = customAdminPass ? await bcrypt.hash(customAdminPass, 10) : passHash;
 
     // 1. Core Users (Patient, Doctor, Pharmacist 1 & 2, Admin)
     const users = [
@@ -29,15 +32,16 @@ async function seedDb() {
       ['usr_doc_6', 'د. أروى غالب العريقي', 'doctor6@tiryak.ye', '736445522', 'DOCTOR'],
       ['usr_phm_1', 'ص. طارق علي الشرجبي', 'pharmacist@tiryak.ye', '774567890', 'PHARMACIST'],
       ['usr_phm_2', 'ص. منى سالم باوزير', 'pharmacist.aden@tiryak.ye', '735678901', 'PHARMACIST'],
-      ['usr_adm_1', 'إدارة منصة ترياق', 'admin@tiryak.ye', '770000001', 'ADMIN'],
+      ['usr_adm_1', 'إدارة منصة ترياق', adminEmail, '770000001', 'ADMIN'],
     ];
 
     for (const [id, name, email, phone, role] of users) {
+      const hashToUse = id === 'usr_adm_1' ? adminPassHash : passHash;
       await client.query(
         `INSERT INTO users (id, name, email, phone, role, password_hash, is_active)
          VALUES ($1, $2, $3, $4, $5, $6, TRUE)
-         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role`,
-        [id, name, email, phone, role, passHash]
+         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, email = EXCLUDED.email${id === 'usr_adm_1' && customAdminPass ? ', password_hash = EXCLUDED.password_hash' : ''}`,
+        [id, name, email, phone, role, hashToUse]
       );
     }
 
