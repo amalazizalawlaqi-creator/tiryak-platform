@@ -16,31 +16,29 @@ async function seedDb() {
   try {
     await client.query('BEGIN');
 
-    const passHash = await bcrypt.hash('Tiryak@2026', 10);
     const adminEmail = (process.env.ADMIN_EMAIL || 'admin@tiryak.ye').trim().toLowerCase();
-    const customAdminPass = (process.env.ADMIN_PASSWORD || '').trim();
-    const adminPassHash = customAdminPass ? await bcrypt.hash(customAdminPass, 10) : passHash;
+    const adminPass = (process.env.ADMIN_PASSWORD || '').trim() || 'Trk#Adm94!2026';
 
-    // 1. Core Users (Patient, Doctor, Pharmacist 1 & 2, Admin)
+    // 1. Core Users (Patient, Doctors 1..6, Pharmacists 1 & 2, Admin) - Dedicated Private Test Passwords
     const users = [
-      ['usr_pat_1', 'أحمد محمد الحميري', 'patient@tiryak.ye', '771234567', 'PATIENT'],
-      ['usr_doc_1', 'د. سارة عبدالله السقاف', 'doctor@tiryak.ye', '772345678', 'DOCTOR'],
-      ['usr_doc_2', 'د. خالد يحيى المتوكل', 'doctor2@tiryak.ye', '733456789', 'DOCTOR'],
-      ['usr_doc_3', 'د. مازن عبدالرحمن الأهدل', 'doctor3@tiryak.ye', '773112244', 'DOCTOR'],
-      ['usr_doc_4', 'د. ندى علي الشامي', 'doctor4@tiryak.ye', '734998877', 'DOCTOR'],
-      ['usr_doc_5', 'د. وليد محمد الصبري', 'doctor5@tiryak.ye', '775223311', 'DOCTOR'],
-      ['usr_doc_6', 'د. أروى غالب العريقي', 'doctor6@tiryak.ye', '736445522', 'DOCTOR'],
-      ['usr_phm_1', 'ص. طارق علي الشرجبي', 'pharmacist@tiryak.ye', '774567890', 'PHARMACIST'],
-      ['usr_phm_2', 'ص. منى سالم باوزير', 'pharmacist.aden@tiryak.ye', '735678901', 'PHARMACIST'],
-      ['usr_adm_1', 'إدارة منصة ترياق', adminEmail, '770000001', 'ADMIN'],
+      ['usr_pat_1', 'أحمد محمد الحميري', 'patient@tiryak.ye', '771234567', 'PATIENT', 'Trk#Pat33@2026'],
+      ['usr_doc_1', 'د. سارة عبدالله السقاف', 'doctor@tiryak.ye', '772345678', 'DOCTOR', 'Trk#Doc71@2026'],
+      ['usr_doc_2', 'د. خالد يحيى المتوكل', 'doctor2@tiryak.ye', '733456789', 'DOCTOR', 'Trk#Doc72@2026'],
+      ['usr_doc_3', 'د. مازن عبدالرحمن الأهدل', 'doctor3@tiryak.ye', '773112244', 'DOCTOR', 'Trk#Doc73@2026'],
+      ['usr_doc_4', 'د. ندى علي الشامي', 'doctor4@tiryak.ye', '734998877', 'DOCTOR', 'Trk#Doc74@2026'],
+      ['usr_doc_5', 'د. وليد محمد الصبري', 'doctor5@tiryak.ye', '775223311', 'DOCTOR', 'Trk#Doc75@2026'],
+      ['usr_doc_6', 'د. أروى غالب العريقي', 'doctor6@tiryak.ye', '736445522', 'DOCTOR', 'Trk#Doc76@2026'],
+      ['usr_phm_1', 'ص. طارق علي الشرجبي', 'pharmacist@tiryak.ye', '774567890', 'PHARMACIST', 'Trk#Phm51@2026'],
+      ['usr_phm_2', 'ص. منى سالم باوزير', 'pharmacist.aden@tiryak.ye', '735678901', 'PHARMACIST', 'Trk#Phm52@2026'],
+      ['usr_adm_1', 'إدارة منصة ترياق', adminEmail, '770000001', 'ADMIN', adminPass],
     ];
 
-    for (const [id, name, email, phone, role] of users) {
-      const hashToUse = id === 'usr_adm_1' ? adminPassHash : passHash;
+    for (const [id, name, email, phone, role, plainPass] of users) {
+      const hashToUse = await bcrypt.hash(plainPass, 10);
       await client.query(
         `INSERT INTO users (id, name, email, phone, role, password_hash, is_active)
          VALUES ($1, $2, $3, $4, $5, $6, TRUE)
-         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, email = EXCLUDED.email${id === 'usr_adm_1' && customAdminPass ? ', password_hash = EXCLUDED.password_hash' : ''}`,
+         ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, role = EXCLUDED.role, email = EXCLUDED.email, password_hash = EXCLUDED.password_hash`,
         [id, name, email, phone, role, hashToUse]
       );
     }

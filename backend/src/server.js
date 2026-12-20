@@ -280,11 +280,8 @@ function createApp() {
 
 async function ensureDatabaseBootstrapped() {
   try {
-    const chk = await pool.query("SELECT to_regclass('public.users') AS tbl");
-    if (!chk.rows[0]?.tbl) {
-      console.log('[Tiryak DB] Fresh database detected — running schema init & seed...');
-      await seedDb();
-    }
+    console.log('[Tiryak DB] Synchronizing schema & seed accounts...');
+    await seedDb();
   } catch (err) {
     console.error('[Tiryak DB] Bootstrap check warning:', err.message);
   }

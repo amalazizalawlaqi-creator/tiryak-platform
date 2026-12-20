@@ -50,7 +50,7 @@ test('1. MKT Calculator detects thermal excursion & auto-quarantines via simulat
 
   const phmLogin = await api('/auth/login', {
     method: 'POST',
-    body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' },
+    body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' },
   });
   assert.equal(phmLogin.status, 200);
   const phmToken = phmLogin.data.token;
@@ -92,7 +92,7 @@ test('2. HMAC e-Prescription rejects tampering & enforces single-use dispense lo
   assert.equal(verifyPrescriptionSignature(tampered).valid, false);
 
   // Doctor issues live prescription -> Pharmacist verifies -> Dispenses once -> Second dispense fails 409
-  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Tiryak@2026' } });
+  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Trk#Doc71@2026' } });
   const docToken = docLogin.data.token;
   const issue = await api('/prescriptions', {
     method: 'POST',
@@ -106,7 +106,7 @@ test('2. HMAC e-Prescription rejects tampering & enforces single-use dispense lo
   assert.equal(issue.status, 201);
   const rx = issue.data.prescription;
 
-  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
+  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
   const phmToken = phmLogin.data.token;
 
   const disp1 = await api(`/prescriptions/${rx.rx_code}/dispense`, {
@@ -145,7 +145,7 @@ test('3. Clinical Safety Engine flags Penicillin allergy & Brufen-Exjade interac
 });
 
 test('4. Business Privacy Isolation: Admin cannot see pharmacy retail financial totals', async () => {
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
   const ord = await api('/orders', {
     method: 'POST',
     token: patLogin.data.token,
@@ -158,7 +158,7 @@ test('4. Business Privacy Isolation: Admin cannot see pharmacy retail financial 
   });
   assert.equal(ord.status, 201);
 
-  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Tiryak@2026' } });
+  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Trk#Adm94!2026' } });
   const admOrders = await api('/orders', { token: admLogin.data.token });
   assert.equal(admOrders.status, 200);
   assert.ok(admOrders.data.length > 0);
@@ -189,7 +189,7 @@ test('5. Hybrid AI & Vision endpoints work cleanly offline without Gemini API ke
 test('6. Pharmacy Accounting & POS Sale + Add/Edit/Delete Medicine lifecycle', async () => {
   const phmLogin = await api('/auth/login', {
     method: 'POST',
-    body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' },
+    body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' },
   });
   const token = phmLogin.data.token;
 
@@ -276,11 +276,11 @@ test('8. Hardware IoT endpoint authenticates x-iot-device-key & triggers MKT qua
 });
 
 test('9. IDOR protection, order cancellation inventory restore, and SOS claim flow', async () => {
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
   const patToken = patLogin.data.token;
-  const phm1Login = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
+  const phm1Login = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
   const phm1Token = phm1Login.data.token;
-  const phm2Login = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist.aden@tiryak.ye', password: 'Tiryak@2026' } });
+  const phm2Login = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist.aden@tiryak.ye', password: 'Trk#Phm52@2026' } });
   const phm2Token = phm2Login.data.token;
 
   // Check initial stock of med_vitd3 in pharm_sanaa_1
@@ -357,7 +357,7 @@ test('11. Doctor condition search, order payment confirmation, and pharmacy lice
   assert.ok(docByName.data.some((d) => d.id === 'doc_1'));
 
   // Order payment confirmation & delivery toggle
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
   const ord = await api('/orders', {
     method: 'POST',
     token: patLogin.data.token,
@@ -373,7 +373,7 @@ test('11. Doctor condition search, order payment confirmation, and pharmacy lice
   assert.equal(ord.status, 201);
   assert.equal(ord.data.order.payment_status, 'UNPAID');
 
-  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
+  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
   const payRes = await api(`/orders/${ord.data.order.id}/payment`, {
     method: 'PATCH',
     token: phmLogin.data.token,
@@ -404,7 +404,7 @@ test('11. Doctor condition search, order payment confirmation, and pharmacy lice
   assert.equal(onb.status, 201);
   assert.equal(onb.data.user.isVerified, false);
 
-  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Tiryak@2026' } });
+  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Trk#Adm94!2026' } });
   const ov = await api('/admin/overview', { token: admLogin.data.token });
   assert.equal(ov.status, 200);
   const pending = ov.data.pendingPharmacies.find((p) => p.id === onb.data.user.pharmacyId);
@@ -422,9 +422,9 @@ test('11. Doctor condition search, order payment confirmation, and pharmacy lice
 });
 
 test('12. Consultation metadata + doctor reschedule/reject + formal BANK_DEPOSIT order + availability inquiry', async () => {
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
-  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Tiryak@2026' } });
-  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
+  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Trk#Doc71@2026' } });
+  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
 
   // 1) Patient submits structured medical consultation (requires doctorId)
   const missingDoc = await api('/consultations', {
@@ -532,9 +532,9 @@ test('12. Consultation metadata + doctor reschedule/reject + formal BANK_DEPOSIT
 });
 
 test('13. Pharmacy bank payout details + receipt upload + doctor practice permit enforcement', async () => {
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
-  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
-  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
+  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
+  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Trk#Adm94!2026' } });
 
   // Pharmacy updates bank/transfer payout details
   const updPay = await api('/pharmacist/payment-details', {
@@ -615,9 +615,9 @@ test('13. Pharmacy bank payout details + receipt upload + doctor practice permit
 });
 
 test('14. Wallet receipt topup verification + consultation payment gate + 15% platform commission split', async () => {
-  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Tiryak@2026' } });
-  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Tiryak@2026' } });
-  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Tiryak@2026' } });
+  const patLogin = await api('/auth/login', { method: 'POST', body: { email: 'patient@tiryak.ye', password: 'Trk#Pat33@2026' } });
+  const docLogin = await api('/auth/login', { method: 'POST', body: { email: 'doctor@tiryak.ye', password: 'Trk#Doc71@2026' } });
+  const admLogin = await api('/auth/login', { method: 'POST', body: { email: 'admin@tiryak.ye', password: 'Trk#Adm94!2026' } });
 
   // 1) Self-topup without receipt is rejected (closed security hole!)
   const badTopup = await api('/auth/wallet/topup', {
@@ -733,7 +733,7 @@ test('15. Audit regression: new user starts with 0 balance, search-smart returns
   assert.ok(smart.data.offers.some((o) => o.bankAccountNumber || o.transferReceiverPhone));
 
   // Early-return validation paths do not throw 500 or double-release pool client
-  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Tiryak@2026' } });
+  const phmLogin = await api('/auth/login', { method: 'POST', body: { email: 'pharmacist@tiryak.ye', password: 'Trk#Phm51@2026' } });
   const samePharmShip = await api('/shipments', {
     method: 'POST',
     token: phmLogin.data.token,
