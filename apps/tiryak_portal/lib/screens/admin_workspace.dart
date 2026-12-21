@@ -378,10 +378,16 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
 
       // Tab 3: Live Republic Map of Cold-Chain Status
       FlutterMap(
-        options: const MapOptions(initialCenter: LatLng(14.6, 44.8), initialZoom: 6.4),
+        options: const MapOptions(
+          initialCenter: LatLng(14.6, 44.8),
+          initialZoom: 6.4,
+          interactionOptions: InteractionOptions(
+            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+          ),
+        ),
         children: [
           TileLayer(
-            urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+            urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
             userAgentPackageName: 'com.tiryak.portal',
           ),
           MarkerLayer(

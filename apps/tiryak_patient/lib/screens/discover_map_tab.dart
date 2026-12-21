@@ -950,10 +950,13 @@ class _RealYemenPharmacyMap extends StatelessWidget {
       options: const MapOptions(
         initialCenter: LatLng(14.6, 44.8),
         initialZoom: 6.3,
+        interactionOptions: InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+        ),
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+          urlTemplate: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
           userAgentPackageName: 'com.tiryak.patient',
         ),
         MarkerLayer(
