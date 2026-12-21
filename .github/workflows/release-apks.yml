@@ -53,8 +53,10 @@ jobs:
         run: |
           if gh release view v2.0 >/dev/null 2>&1; then
             gh release upload v2.0 dist/*.apk --clobber
+            gh release edit v2.0 --draft=false --title "Tiryak v2.0 Cloud APKs" --target "${{ github.sha }}"
           else
             gh release create v2.0 dist/*.apk \
               --title "Tiryak v2.0 Cloud APKs" \
-              --notes "Official Tiryak v2.0 Android APKs connected to https://tiryak-platform.onrender.com"
+              --notes "Official Tiryak v2.0 Android APKs connected to https://tiryak-platform.onrender.com" \
+              --target "${{ github.sha }}"
           fi
