@@ -42,7 +42,7 @@ jobs:
             app="${app_info%%:*}"
             out="${app_info##*:}"
             echo "=== Building $app -> $out ==="
-            (cd "apps/$app" && flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=https://tiryak-platform.onrender.com/api)
+            (cd "apps/$app" && flutter build apk --release --target-platform android-arm,android-arm64 --dart-define=API_BASE_URL=https://tiryak-platform.onrender.com/api)
             cp "apps/$app/build/app/outputs/flutter-apk/app-release.apk" "dist/$out"
           done
           ls -lh dist/
