@@ -31,8 +31,9 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login([String? presetEmail]) async {
+  Future<void> _login([String? presetEmail, String? presetPass]) async {
     final email = presetEmail ?? _emailCtrl.text.trim();
+    final password = presetPass ?? _passCtrl.text;
     if (presetEmail == null) {
       final ok = TiryakFormValidator.validateAndFocus(
         context,
@@ -48,7 +49,7 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
           TiryakFieldCheck(
             id: 'loginPass',
             label: 'كلمة المرور',
-            isMissing: _passCtrl.text.isEmpty,
+            isMissing: password.isEmpty,
             focusNode: _passFocus,
             key: _passKey,
           ),
@@ -62,7 +63,7 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
     });
     final api = context.read<TiryakApiClient>();
     try {
-      final res = await api.post('/auth/login', {'email': email, 'password': _passCtrl.text});
+      final res = await api.post('/auth/login', {'email': email, 'password': password});
       final user = Map<String, dynamic>.from(res['user']);
       if (user['role'] != 'PHARMACIST') {
         setState(() => _error = 'هذا التطبيق مخصص للصيدليات المعتمدة فقط.');
@@ -448,7 +449,13 @@ class _PharmacyLoginScreenState extends State<PharmacyLoginScreen> {
                       onPressed: _busy ? null : () => _login(),
                       child: Text(_busy ? 'جاري الدخول...' : 'دخول إلى نظام الصيدلية'),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _login('pharmacist@tiryak.ye', 'Trk#Phm51@2026'),
+                      icon: const Icon(Icons.visibility_outlined, color: TiryakColors.emerald),
+                      label: const Text('دخول تجريبي مؤقت (حساب صيدلي للمعاينة)'),
+                    ),
+                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _openRegisterPharmacySheet,
                       icon: const Icon(Icons.store_mall_directory_rounded),

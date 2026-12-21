@@ -25,6 +25,7 @@ void main() {
 
     expect(find.text('ترياق للصيدليات'), findsOneWidget);
     expect(find.text('دخول إلى نظام الصيدلية'), findsOneWidget);
+    expect(find.text('دخول تجريبي مؤقت (حساب صيدلي للمعاينة)'), findsOneWidget);
     expect(find.text('صيدلي صنعاء'), findsNothing);
     expect(find.text('صيدلي عدن'), findsNothing);
   });

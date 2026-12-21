@@ -31,8 +31,9 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     super.dispose();
   }
 
-  Future<void> _login([String? presetEmail]) async {
+  Future<void> _login([String? presetEmail, String? presetPass]) async {
     final email = presetEmail ?? _emailCtrl.text.trim();
+    final password = presetPass ?? _passCtrl.text;
     if (presetEmail == null) {
       final ok = TiryakFormValidator.validateAndFocus(
         context,
@@ -48,7 +49,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
           TiryakFieldCheck(
             id: 'loginPass',
             label: 'كلمة المرور',
-            isMissing: _passCtrl.text.isEmpty,
+            isMissing: password.isEmpty,
             focusNode: _passFocus,
             key: _passKey,
           ),
@@ -62,7 +63,7 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     });
     final api = context.read<TiryakApiClient>();
     try {
-      final res = await api.post('/auth/login', {'email': email, 'password': _passCtrl.text});
+      final res = await api.post('/auth/login', {'email': email, 'password': password});
       final user = Map<String, dynamic>.from(res['user']);
       if (user['role'] != 'DOCTOR' && user['role'] != 'ADMIN') {
         setState(() => _error = 'هذه البوابة للطبيب والإدارة فقط؛ استخدم تطبيق "ترياق للصيدليات" للصيدلي وتطبيق "ترياق" للمريض.');
@@ -441,7 +442,13 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
                       onPressed: _busy ? null : () => _login(),
                       child: Text(_busy ? 'جاري التحقق...' : 'دخول إلى البوابة'),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () => _login('doctor@tiryak.ye', 'Trk#Doc71@2026'),
+                      icon: const Icon(Icons.medical_services_outlined, color: TiryakColors.cyan),
+                      label: const Text('دخول تجريبي مؤقت (حساب طبيب للمعاينة)'),
+                    ),
+                    const SizedBox(height: 12),
                     OutlinedButton.icon(
                       onPressed: _openSelfOnboardingSheet,
                       icon: const Icon(Icons.app_registration_rounded),

@@ -23,6 +23,7 @@ void main() {
 
     expect(find.text('بوابة الطبيب والإدارة'), findsOneWidget);
     expect(find.text('دخول إلى البوابة'), findsOneWidget);
+    expect(find.text('دخول تجريبي مؤقت (حساب طبيب للمعاينة)'), findsOneWidget);
     expect(find.text('الطبيب (د. سارة)'), findsNothing);
     expect(find.text('الأدمن (الرقابة)'), findsNothing);
   });
