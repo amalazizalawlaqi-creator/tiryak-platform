@@ -104411,7 +104411,7 @@ A.dx(3,"retries")
 g=t.N
 r=new A.amF(h,r,A.m(g,g))
 h=$.b_w()
-r=new A.Gq("https://tile.openstreetmap.org/{z}/{x}/{y}.png",r,h,a)
+r=new A.Gq("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png",r,h,a)
 r.db=B.a9I
 r.x=1/0
 r.z=19

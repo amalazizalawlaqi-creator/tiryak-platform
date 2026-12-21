@@ -381,7 +381,7 @@ class _AdminWorkspaceState extends State<AdminWorkspace> {
         options: const MapOptions(initialCenter: LatLng(14.6, 44.8), initialZoom: 6.4),
         children: [
           TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
             userAgentPackageName: 'com.tiryak.portal',
           ),
           MarkerLayer(

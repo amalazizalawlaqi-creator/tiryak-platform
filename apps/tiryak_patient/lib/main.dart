@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
@@ -76,6 +77,27 @@ class PatientShell extends StatefulWidget {
 
 class _PatientShellState extends State<PatientShell> {
   int _tabIndex = 0;
+  final ValueNotifier<int> _ordersSubTabNotifier = ValueNotifier<int>(0);
+  Timer? _notifPollTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _notifPollTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!mounted) return;
+      final api = context.read<TiryakApiClient>();
+      if (api.isAuthenticated) {
+        context.read<PatientState>().loadPrivateData();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _notifPollTimer?.cancel();
+    _ordersSubTabNotifier.dispose();
+    super.dispose();
+  }
 
   void _openAuth() {
     showModalBottomSheet(
@@ -135,12 +157,229 @@ class _PatientShellState extends State<PatientShell> {
     );
   }
 
-  void _openConsultations() {
+  void _openConsultations({bool initialScrollToReplies = false}) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const ConsultationHubSheet(),
+      builder: (_) => ConsultationHubSheet(initialScrollToReplies: initialScrollToReplies),
+    );
+  }
+
+  Future<void> _handleNotificationTap(Map<String, dynamic> notif) async {
+    final state = context.read<PatientState>();
+    final id = (notif['id'] ?? '').toString();
+    if (id.isNotEmpty) {
+      unawaited(state.markNotificationRead(id));
+    }
+    final type = (notif['type'] ?? '').toString();
+    final title = (notif['title'] ?? 'إشعار جديد').toString();
+    final body = (notif['body'] ?? '').toString();
+
+    if (type == 'consultation') {
+      _openConsultations(initialScrollToReplies: true);
+      return;
+    }
+
+    if (type == 'inquiry' || type == 'sos') {
+      setState(() => _tabIndex = 2);
+      _ordersSubTabNotifier.value = 2;
+      if (!mounted) return;
+      await showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Row(
+            children: [
+              Icon(
+                type == 'sos' ? Icons.campaign_rounded : Icons.fact_check_rounded,
+                color: type == 'sos' ? TiryakColors.danger : TiryakColors.emerald,
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+            ],
+          ),
+          content: Text(body.isEmpty ? 'تم الرد من الصيدلية، راجع التفاصيل في قائمة الاستفسارات والطوارئ.' : body,
+              style: const TextStyle(height: 1.55)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('متابعة الرد هنا'),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                Navigator.pop(ctx);
+                setState(() => _tabIndex = 1);
+              },
+              icon: const Icon(Icons.shopping_cart_checkout_rounded, size: 17),
+              label: const Text('تصفح الصيدليات للشراء'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
+    if (type == 'order') {
+      setState(() => _tabIndex = 2);
+      _ordersSubTabNotifier.value = 0;
+      if (!mounted) return;
+      await showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.local_shipping_outlined, color: TiryakColors.emerald),
+              const SizedBox(width: 8),
+              Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+            ],
+          ),
+          content: Text(body, style: const TextStyle(height: 1.55)),
+          actions: [
+            ElevatedButton(onPressed: () => Navigator.pop(ctx), child: const Text('حسناً')),
+          ],
+        ),
+      );
+      return;
+    }
+
+    if (type == 'rx') {
+      setState(() => _tabIndex = 2);
+      _ordersSubTabNotifier.value = 1;
+      return;
+    }
+
+    if (type == 'wallet') {
+      setState(() => _tabIndex = 3);
+      return;
+    }
+
+    if (!mounted) return;
+    await showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title, style: const TextStyle(fontSize: 16)),
+        content: Text(body),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق'))],
+      ),
+    );
+  }
+
+  void _openNotificationsCenter() {
+    final api = context.read<TiryakApiClient>();
+    if (!api.isAuthenticated) {
+      _openAuth();
+      return;
+    }
+    context.read<PatientState>().loadPrivateData();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetCtx) => Consumer<PatientState>(
+        builder: (ctx, state, _) {
+          final isDark = Theme.of(ctx).brightness == Brightness.dark;
+          final list = state.notifications;
+          return Container(
+            height: MediaQuery.sizeOf(ctx).height * 0.78,
+            decoration: BoxDecoration(
+              color: isDark ? TiryakColors.darkSurface : Colors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+            child: Column(
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.notifications_active_rounded, color: TiryakColors.emerald),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'الإشعارات والردود (${state.unreadNotificationCount} غير مقروء)',
+                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5),
+                      ),
+                    ),
+                    if (state.unreadNotificationCount > 0)
+                      TextButton.icon(
+                        onPressed: () => state.markAllNotificationsRead(),
+                        icon: const Icon(Icons.done_all_rounded, size: 17),
+                        label: const Text('تحديد الكل كمقروء', style: TextStyle(fontSize: 12)),
+                      ),
+                    IconButton(icon: const Icon(Icons.close), onPressed: () => Navigator.pop(sheetCtx)),
+                  ],
+                ),
+                const Divider(),
+                Expanded(
+                  child: list.isEmpty
+                      ? const Center(
+                          child: Text(
+                            'لا توجد إشعارات أو ردود حتى الآن.\nسيصلك تنبيه هنا فور رد الطبيب أو الصيدلي.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: TiryakColors.lightMuted, height: 1.6),
+                          ),
+                        )
+                      : ListView.builder(
+                          itemCount: list.length,
+                          itemBuilder: (_, i) {
+                            final n = list[i];
+                            final isRead = n['is_read'] == true;
+                            final t = (n['type'] ?? '').toString();
+                            final icon = t == 'consultation'
+                                ? Icons.medical_services_rounded
+                                : (t == 'inquiry' || t == 'sos'
+                                    ? Icons.fact_check_rounded
+                                    : (t == 'order' ? Icons.local_shipping_rounded : Icons.notifications_rounded));
+                            final color = t == 'sos'
+                                ? TiryakColors.danger
+                                : (t == 'consultation' ? TiryakColors.cyan : TiryakColors.emerald);
+                            return Card(
+                              margin: const EdgeInsets.only(bottom: 8),
+                              color: isRead ? null : color.withValues(alpha: 0.08),
+                              child: ListTile(
+                                leading: CircleAvatar(
+                                  backgroundColor: color.withValues(alpha: 0.14),
+                                  child: Icon(icon, color: color, size: 20),
+                                ),
+                                title: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '${n['title']}',
+                                        style: TextStyle(
+                                          fontWeight: isRead ? FontWeight.w600 : FontWeight.bold,
+                                          fontSize: 13.5,
+                                        ),
+                                      ),
+                                    ),
+                                    if (!isRead)
+                                      const TiryakStatusBadge(label: 'جديد', color: TiryakColors.danger),
+                                  ],
+                                ),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const SizedBox(height: 3),
+                                    Text('${n['body']}', style: const TextStyle(fontSize: 12.5)),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'اضغط للانتقال مباشرة إلى الرد ➔',
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color),
+                                    ),
+                                  ],
+                                ),
+                                onTap: () {
+                                  Navigator.pop(sheetCtx);
+                                  _handleNotificationTap(n);
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -318,6 +557,7 @@ class _PatientShellState extends State<PatientShell> {
         onRequireAuth: _openAuth,
         onBackHome: () => setState(() => _tabIndex = 0),
         onOpenAvailabilityInquiry: () => _openAvailabilityInquiry(),
+        subTabNotifier: _ordersSubTabNotifier,
         onFindPharmacyForMedicine: (name) {
           context.read<PatientState>().refreshOffers(search: name);
           setState(() => _tabIndex = 1);
@@ -481,6 +721,20 @@ class _PatientShellState extends State<PatientShell> {
               onPressed: () => setState(() => _tabIndex = 0),
             ),
           IconButton(
+            tooltip: 'الإشعارات والردود',
+            icon: Badge(
+              isLabelVisible: state.unreadNotificationCount > 0,
+              label: Text('${state.unreadNotificationCount}'),
+              child: Icon(
+                state.unreadNotificationCount > 0
+                    ? Icons.notifications_active_rounded
+                    : Icons.notifications_outlined,
+                color: state.unreadNotificationCount > 0 ? TiryakColors.danger : null,
+              ),
+            ),
+            onPressed: _openNotificationsCenter,
+          ),
+          IconButton(
             tooltip: 'سلة المشتريات',
             icon: Badge(
               isLabelVisible: state.cartCount > 0,
@@ -501,7 +755,60 @@ class _PatientShellState extends State<PatientShell> {
           ),
         ],
       ),
-      body: IndexedStack(index: _tabIndex, children: pages),
+      body: Column(
+        children: [
+          if (api.isAuthenticated && state.unreadNotificationCount > 0)
+            Material(
+              color: TiryakColors.danger.withValues(alpha: 0.12),
+              child: InkWell(
+                onTap: () => _handleNotificationTap(state.unreadNotifications.first),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: TiryakColors.danger.withValues(alpha: 0.35)),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.notifications_active_rounded, color: TiryakColors.danger, size: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'لديك ${state.unreadNotificationCount} إشعار جديد لم تشاهده • ${state.unreadNotifications.first['title']}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.5,
+                                color: TiryakColors.danger,
+                              ),
+                            ),
+                            Text(
+                              '${state.unreadNotifications.first['body']} — اضغط هنا للانتقال للرد',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: _openNotificationsCenter,
+                        child: Text('الكل (${state.unreadNotificationCount})', style: const TextStyle(fontSize: 12)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          Expanded(child: IndexedStack(index: _tabIndex, children: pages)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openAiAssistant,
         backgroundColor: TiryakColors.emerald,

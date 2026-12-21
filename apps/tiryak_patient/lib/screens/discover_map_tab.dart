@@ -953,7 +953,7 @@ class _RealYemenPharmacyMap extends StatelessWidget {
       ),
       children: [
         TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+          urlTemplate: 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
           userAgentPackageName: 'com.tiryak.patient',
         ),
         MarkerLayer(
@@ -963,23 +963,46 @@ class _RealYemenPharmacyMap extends StatelessWidget {
                     point: LatLng((p['latitude'] as num).toDouble(), (p['longitude'] as num).toDouble()),
                     width: 150,
                     height: 60,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: TiryakColors.emerald,
-                            borderRadius: BorderRadius.circular(8),
+                    child: GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            title: Row(
+                              children: [
+                                const Icon(Icons.local_pharmacy_rounded, color: TiryakColors.emerald),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text('${p['name']}', style: const TextStyle(fontSize: 16))),
+                              ],
+                            ),
+                            content: Text(
+                              'المحافظة: ${p['governorate'] ?? 'غير محدد'}\nالعنوان: ${p['address'] ?? 'فرع معتمد'}',
+                              style: const TextStyle(height: 1.5),
+                            ),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إغلاق')),
+                            ],
                           ),
-                          child: Text(
-                            '${p['name']}',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                        );
+                      },
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: TiryakColors.emerald,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '${p['name']}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
                           ),
-                        ),
-                        const Icon(Icons.location_on, color: TiryakColors.danger, size: 26),
-                      ],
+                          const Icon(Icons.location_on, color: TiryakColors.danger, size: 26),
+                        ],
+                      ),
                     ),
                   ))
               .toList(),

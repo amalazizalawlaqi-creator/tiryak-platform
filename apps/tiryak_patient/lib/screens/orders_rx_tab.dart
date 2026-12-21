@@ -9,6 +9,7 @@ class OrdersRxTab extends StatefulWidget {
   final VoidCallback onBackHome;
   final void Function(String medicineName) onFindPharmacyForMedicine;
   final VoidCallback onOpenAvailabilityInquiry;
+  final ValueNotifier<int>? subTabNotifier;
 
   const OrdersRxTab({
     super.key,
@@ -16,19 +17,38 @@ class OrdersRxTab extends StatefulWidget {
     required this.onBackHome,
     required this.onFindPharmacyForMedicine,
     required this.onOpenAvailabilityInquiry,
+    this.subTabNotifier,
   });
 
   @override
   State<OrdersRxTab> createState() => _OrdersRxTabState();
 }
 
-class _OrdersRxTabState extends State<OrdersRxTab> {
+class _OrdersRxTabState extends State<OrdersRxTab> with SingleTickerProviderStateMixin {
   final _batchCtrl = TextEditingController(text: 'QR-BAT-SPZ-A1');
+  late final TabController _tabCtrl;
   Map<String, dynamic>? _batchResult;
   bool _verifying = false;
 
   @override
+  void initState() {
+    super.initState();
+    final initIdx = (widget.subTabNotifier?.value ?? 0).clamp(0, 2);
+    _tabCtrl = TabController(length: 3, vsync: this, initialIndex: initIdx);
+    widget.subTabNotifier?.addListener(_onExternalSubTab);
+  }
+
+  void _onExternalSubTab() {
+    final target = (widget.subTabNotifier?.value ?? 0).clamp(0, 2);
+    if (_tabCtrl.index != target) {
+      _tabCtrl.animateTo(target);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.subTabNotifier?.removeListener(_onExternalSubTab);
+    _tabCtrl.dispose();
     _batchCtrl.dispose();
     super.dispose();
   }
@@ -71,32 +91,47 @@ class _OrdersRxTabState extends State<OrdersRxTab> {
     final api = context.watch<TiryakApiClient>();
     final state = context.watch<PatientState>();
 
-    return DefaultTabController(
-      length: 3,
-      child: Column(
-        children: [
-          Row(
+    final repliedInquiriesCount = state.inquiries.where((i) => i['status'] != 'PENDING').length +
+        state.sosRequests.where((s) => s['status'] == 'CLAIMED').length;
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            IconButton(
+              tooltip: 'رجوع للرئيسية',
+              icon: const Icon(Icons.arrow_back_rounded),
+              onPressed: widget.onBackHome,
+            ),
+            Expanded(
+              child: TabBar(
+                controller: _tabCtrl,
+                isScrollable: false,
+                tabs: [
+                  const Tab(text: 'طلباتي (QR)'),
+                  const Tab(text: 'وصفات الطبيب'),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Flexible(child: Text('الاستفسارات والطوارئ', overflow: TextOverflow.ellipsis)),
+                        if (repliedInquiriesCount > 0) ...[
+                          const SizedBox(width: 4),
+                          Badge(label: Text('$repliedInquiriesCount')),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabCtrl,
             children: [
-              IconButton(
-                tooltip: 'رجوع للرئيسية',
-                icon: const Icon(Icons.arrow_back_rounded),
-                onPressed: widget.onBackHome,
-              ),
-              const Expanded(
-                child: TabBar(
-                  isScrollable: false,
-                  tabs: [
-                    Tab(text: 'طلباتي (QR)'),
-                    Tab(text: 'وصفات الطبيب'),
-                    Tab(text: 'الاستفسارات والطوارئ'),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          Expanded(
-            child: TabBarView(
-              children: [
                 // 1. Patient Orders with Pickup QR Ticket
                 !api.isAuthenticated
                     ? Center(
@@ -544,7 +579,6 @@ class _OrdersRxTabState extends State<OrdersRxTab> {
             ),
           ),
         ],
-      ),
-    );
+      );
   }
 }

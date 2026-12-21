@@ -140,7 +140,8 @@ class _AiAssistantSheetState extends State<AiAssistantSheet> {
 
 /// Dedicated Doctor Medical Consultations Hub (Separated cleanly from Pharmacist Rx)
 class ConsultationHubSheet extends StatefulWidget {
-  const ConsultationHubSheet({super.key});
+  final bool initialScrollToReplies;
+  const ConsultationHubSheet({super.key, this.initialScrollToReplies = false});
 
   @override
   State<ConsultationHubSheet> createState() => _ConsultationHubSheetState();
@@ -170,6 +171,7 @@ class _ConsultationHubSheetState extends State<ConsultationHubSheet> {
   final _subjKey = GlobalKey();
   final _payRefKey = GlobalKey();
   final _payReceiptKey = GlobalKey();
+  final _repliesSectionKey = GlobalKey();
   Set<String> _missingFields = {};
   final Map<String, TextEditingController> _replyCtrls = {};
   final _picker = ImagePicker();
@@ -191,6 +193,15 @@ class _ConsultationHubSheetState extends State<ConsultationHubSheet> {
       if (yr != null && yr > 1900) {
         _ageCtrl.text = '${DateTime.now().year - yr}';
       }
+    }
+    if (widget.initialScrollToReplies) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final ctx = _repliesSectionKey.currentContext;
+        if (ctx != null) {
+          Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 280), alignment: 0.05);
+        }
+      });
     }
   }
 
@@ -843,9 +854,13 @@ class _ConsultationHubSheetState extends State<ConsultationHubSheet> {
 
           if (doctorConsultations.isNotEmpty) ...[
             const Divider(height: 28),
-            const Text('استشاراتك الطبية وردود الأطباء', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            Text('استشاراتك الطبية وردود الأطباء',
+                key: _repliesSectionKey,
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             const SizedBox(height: 8),
-            ...doctorConsultations.map((c) {
+            ...doctorConsultations.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final c = entry.value;
               final msgs = (c['messages'] as List?) ?? [];
               final status = (c['status'] ?? 'PENDING').toString();
               final meta = _statusMeta(status);
@@ -859,6 +874,7 @@ class _ConsultationHubSheetState extends State<ConsultationHubSheet> {
               return Card(
                 margin: const EdgeInsets.only(bottom: 10),
                 child: ExpansionTile(
+                  initiallyExpanded: widget.initialScrollToReplies && idx == 0,
                   title: Text('${c['subject']}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                   subtitle: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

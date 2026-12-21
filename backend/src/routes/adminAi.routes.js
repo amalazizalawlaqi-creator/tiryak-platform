@@ -56,6 +56,15 @@ router.get('/notifications', authenticateToken, async (req, res) => {
   }
 });
 
+router.patch('/notifications/read-all', authenticateToken, async (req, res) => {
+  try {
+    await pool.query('UPDATE notifications SET is_read = TRUE WHERE user_id = $1 AND is_read = FALSE', [req.user.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 router.patch('/notifications/:id/read', authenticateToken, async (req, res) => {
   try {
     await pool.query('UPDATE notifications SET is_read = TRUE WHERE id = $1 AND user_id = $2', [req.params.id, req.user.id]);

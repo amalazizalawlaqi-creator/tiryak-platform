@@ -61,7 +61,58 @@ class PatientState extends ChangeNotifier {
     'فيتامينات ومكملات',
   ];
 
-  PatientState(this.api);
+  int _lastAlertCount = 0;
+
+  PatientState(this.api) {
+    _lastAlertCount = api.liveAlerts.length;
+    api.addListener(_onApiChanged);
+  }
+
+  void _onApiChanged() {
+    if (api.liveAlerts.length > _lastAlertCount) {
+      _lastAlertCount = api.liveAlerts.length;
+      if (api.isAuthenticated) {
+        loadPrivateData();
+      }
+    } else {
+      _lastAlertCount = api.liveAlerts.length;
+    }
+  }
+
+  @override
+  void dispose() {
+    api.removeListener(_onApiChanged);
+    super.dispose();
+  }
+
+  List<Map<String, dynamic>> get unreadNotifications =>
+      notifications.where((n) => n['is_read'] != true).toList();
+  int get unreadNotificationCount => unreadNotifications.length;
+
+  Future<void> markNotificationRead(String id) async {
+    bool changed = false;
+    notifications = notifications.map((n) {
+      if (n['id']?.toString() == id && n['is_read'] != true) {
+        changed = true;
+        return {...n, 'is_read': true};
+      }
+      return n;
+    }).toList();
+    if (changed) notifyListeners();
+    if (!api.isAuthenticated) return;
+    try {
+      await api.patch('/notifications/$id/read', {});
+    } catch (_) {}
+  }
+
+  Future<void> markAllNotificationsRead() async {
+    notifications = notifications.map((n) => {...n, 'is_read': true}).toList();
+    notifyListeners();
+    if (!api.isAuthenticated) return;
+    try {
+      await api.patch('/notifications/read-all', {});
+    } catch (_) {}
+  }
 
   List<CartLineItem> get cartItems => _cart.values.toList();
   int get cartCount => _cart.values.fold(0, (s, item) => s + item.quantity);
