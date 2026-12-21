@@ -35,7 +35,10 @@ android {
 
     packaging {
         jniLibs {
-            keepDebugSymbols += "**/*.so"
+            useLegacyPackaging = true
+            if (System.getProperty("os.name").lowercase().contains("windows")) {
+                keepDebugSymbols += "**/*.so"
+            }
         }
     }
 }

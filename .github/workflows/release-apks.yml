@@ -1,0 +1,60 @@
+name: Build & Publish Tiryak Cloud APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - '.github/workflows/release-apks.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter 3.44.0
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Build arm64 Cloud APKs
+        run: |
+          mkdir -p dist
+          for app_info in \
+            "tiryak_patient:tiryak-patient-arm64.apk" \
+            "tiryak_pharmacy:tiryak-pharmacy-arm64.apk" \
+            "tiryak_portal:tiryak-portal-arm64.apk"; do
+            app="${app_info%%:*}"
+            out="${app_info##*:}"
+            echo "=== Building $app -> $out ==="
+            (cd "apps/$app" && flutter build apk --release --target-platform android-arm64 --dart-define=API_BASE_URL=https://tiryak-platform.onrender.com/api)
+            cp "apps/$app/build/app/outputs/flutter-apk/app-release.apk" "dist/$out"
+          done
+          ls -lh dist/
+
+      - name: Create or update Release v2.0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v2.0 >/dev/null 2>&1; then
+            gh release upload v2.0 dist/*.apk --clobber
+          else
+            gh release create v2.0 dist/*.apk \
+              --title "Tiryak v2.0 Cloud APKs" \
+              --notes "Official Tiryak v2.0 Android APKs connected to https://tiryak-platform.onrender.com"
+          fi
